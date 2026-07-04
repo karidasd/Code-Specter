@@ -1,0 +1,68 @@
+name: 👁️ Code-Specter Security Scan
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  security-scan:
+    name: AI Security Analysis
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Code-Specter
+        run: pip install code-specter
+
+      - name: Install and start Ollama
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          ollama serve &
+          sleep 5
+          ollama pull llama3
+
+      - name: Run Security Scan
+        run: |
+          specter scan . --output specter_report.md --html --cve
+        continue-on-error: true
+
+      - name: Upload Security Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: specter-security-report
+          path: |
+            specter_report.md
+            specter_report.html
+
+      - name: Comment PR with results
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            if (fs.existsSync('specter_report.md')) {
+              const report = fs.readFileSync('specter_report.md', 'utf8').substring(0, 65000);
+              await github.rest.issues.createComment({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body: `## 👁️ Code-Specter Security Report\n\n${report}`
+              });
+            }
+
+      - name: Fail on Critical Issues
+        run: |
+          if grep -q "CRITICAL" specter_report.md; then
+            echo "::error::🔴 Critical security issues found! Check the specter_report.md artifact."
+            exit 1
+          fi
+          echo "✅ No critical issues found."

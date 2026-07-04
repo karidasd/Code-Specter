@@ -48,10 +48,16 @@ specter scan ./my-project --html
 
 ## ⚡ Features
 
-- **📊 Security Score** — Each file rated 0-100. Overall project score.
+- **📊 Security Score** — Each file rated 0-100. Overall project score with a shareable badge.
 - **📄 Dual Report Formats** — Beautiful Markdown AND Dark Mode HTML report.
 - **🧠 Local AI Analysis** — Uses Llama-3 (or Mistral/Phi3) via Ollama.
-- **⚡ Smart Scanning** — Pattern pre-scan before sending to AI (fast + efficient).
+- **👁️ Live Watch Mode** — `specter watch` scans files instantly on every save.
+- **🔀 Security Diff** — `specter compare main feature-branch` shows new issues in PRs.
+- **🔧 Interactive Fix Mode** — AI suggests and applies patches with `--fix`.
+- **📦 CVE Scanner** — Checks `requirements.txt` / `package.json` against a local CVE database.
+- **🏷️ Score Badge** — Generate a SVG badge for your README with `--badge`.
+- **⚙️ GitHub Action** — Drop-in CI/CD integration that blocks merges on Critical issues.
+- **⚡ Smart Scanning** — Pattern pre-scan before AI (fast + efficient).
 - **🌐 Multi-Language** — Python, JS, TS, Go, Java, PHP, Bash and more.
 - **🔒 100% Offline** — No API keys. No data leaks. No internet required.
 
@@ -76,20 +82,26 @@ pip install -e .
 ## 🔧 Usage
 
 ```bash
-# Basic scan (current directory)
+# Basic scan
 specter scan .
 
-# Scan specific folder
-specter scan ./src
+# Scan with HTML report + CVE check + Badge
+specter scan . --html --cve --badge
+
+# Interactive Fix Mode (AI patches your code!)
+specter scan . --fix
+
+# Live watch mode (scan on every file save)
+specter watch ./src
+
+# Compare two branches for new security issues
+specter compare . main feature-branch
+
+# Scan only dependencies for CVEs
+specter cve .
 
 # Use a different model
 specter scan . --model mistral
-
-# Generate HTML report
-specter scan . --html
-
-# Custom output filename
-specter scan . --output my_report.md
 ```
 
 ## 📊 Example Report Output

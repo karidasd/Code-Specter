@@ -15,6 +15,10 @@ setup(
         "ollama>=0.2.0",
         "jinja2>=3.1.4",
         "rich>=13.7.0",
+        "watchdog>=4.0.0",
+        "requests>=2.32.0",
+        "packaging>=24.0",
+        "flask>=3.0.0",
     ],
     entry_points={
         "console_scripts": [
